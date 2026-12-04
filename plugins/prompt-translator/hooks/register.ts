@@ -34,7 +34,7 @@ export function protectText(text: string): { text: string; prefix: string; value
   let prefix = "__GLM_KEEP_"
   while (text.includes(prefix)) prefix = "_" + prefix
   const values: string[] = []
-  const pattern = /```[\s\S]*?```|`[^`\n]+`|https?:\/\/[^\s<>"'`，。！？；（）]+|[A-Za-z]:\\[^\s`，。！？；（）]+|(?:~\/|\.{1,2}\/|\/)[A-Za-z0-9._~%:+/-]+/g
+  const pattern = /```[\s\S]*?```|`[^`\n]+`|https?:\/\/[^\s<>"'`，。！？；（）]+|[A-Za-z]:\\[^\s`，。！？；（）]+|(?<![\w@.~%:+/-])[\w@.~%:+-]*\/[\w@.~%:+/-]+/g
   const masked = text.replace(pattern, value => `${prefix}${values.push(value) - 1}__`)
   return { text: masked, prefix, values }
 }

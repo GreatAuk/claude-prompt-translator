@@ -85,6 +85,13 @@ test("restores paths, URLs, and code exactly and rejects lost markers", () => {
   expect(restoreText(protectedText.text.replace("__GLM_KEEP_0__", "changed"), protectedText)).toBe(undefined)
 })
 
+test("protects scoped packages and relative paths as whole tokens", () => {
+  const source = "你说@wot-ui/ui 的 .vue 文件有类型错误，修改 src/components/Foo.vue 和 ~/a/b，前端/后端"
+  const protectedText = protectText(source)
+  expect(protectedText.values).toEqual(["@wot-ui/ui", "src/components/Foo.vue", "~/a/b"])
+  expect(restoreText(protectedText.text, protectedText)).toBe(source)
+})
+
 test("passes commands and empty prompts without a translation request", async ($, on) => {
   on("ui.invalidate", () => ({ value: undefined }))
   on("prompt.submit", (_, e) => ({ text: e.text, origin: e.origin }))
