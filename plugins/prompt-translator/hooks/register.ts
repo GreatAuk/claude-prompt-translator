@@ -149,8 +149,6 @@ export function register(on: On, options: PluginOptions) {
     let current: Feedback | undefined
     let loadingTimer: Timer | undefined
     let translated: string | undefined
-    // TODO: 临时调试日志，定位 btw 聊天翻译失败后删除
-    let rawOutput: string | undefined
     const leadingTag = /^[A-Z][A-Z0-9_-]{2,}:[ \t]*/.exec(e.text)?.[0] ?? ""
     const protectedText = protectText(e.text.slice(leadingTag.length))
     let errorHint = "请检查网络后重试。"
@@ -212,7 +210,6 @@ export function register(on: On, options: PluginOptions) {
         return { drop: "The translation was cut short. Shorten this prompt and retry." }
       }
       translated = translatedText(payload)
-      rawOutput = translated
       if (!translated) return { drop: FAILURE }
       translated = restoreText(translated, protectedText)
       if (!translated) {
@@ -238,14 +235,6 @@ export function register(on: On, options: PluginOptions) {
     } catch {
       return { drop: FAILURE }
     } finally {
-      await $.fs.write(`${$.plugin.root}/debug.log`, JSON.stringify({
-        origin: e.origin,
-        text: e.text,
-        sent: protectedText.text,
-        values: protectedText.values,
-        rawOutput,
-        result: translated,
-      }, null, 2)).catch(() => {})
       loadingTimer?.cancel()
       if (current && feedback === current) {
         current.elapsed = ((await $.clock.now()) - current.startedAt) / 1000
