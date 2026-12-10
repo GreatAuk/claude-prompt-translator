@@ -41,6 +41,7 @@ test("loads a plugin-local API key and sends the OpenAI-compatible request", asy
     expect(request.model).toBe("glm-5.3-flash")
     expect(request.reasoning_effort).toBe("low")
     expect(request.messages[0].content).toContain("natural English")
+    expect(request.messages[0].content).toContain("__GLM_KEEP_n__")
     expect(e.init?.headers?.Authorization).toBe("Bearer example-token")
     return { value: { ok: true, status: 200, headers: {}, text: JSON.stringify({ model: "glm-5.3-flash", choices: [{ finish_reason: "stop", message: { content: "Change the button. Keep __GLM_KEEP_0__." } }] }) } }
   })
@@ -99,6 +100,7 @@ test("routes Chinese, Japanese, French, and English input through the translator
   on("http.fetch", (_, e) => {
     const request = JSON.parse(e.init?.body ?? "{}")
     expect(request.messages[0].content).toContain("Detect the input language")
+    expect(request.messages[0].content).not.toContain("__GLM_KEEP_n__")
     return { value: { ok: true, status: 200, headers: {}, text: JSON.stringify({ model: "glm-5.3-flash", choices: [{ message: { content: "Change the button." } }] }) } }
   })
   on("prompt.submit", (_, e) => ({ text: e.text, context: e.context, origin: e.origin }))
