@@ -1,6 +1,6 @@
 {
   "name": "prompt-translator",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Translate prompts before Claude Code using your own OpenAI-compatible API.",
   "author": {
     "name": "Toy",
